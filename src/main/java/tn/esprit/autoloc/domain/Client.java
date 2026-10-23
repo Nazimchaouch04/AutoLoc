@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "client")
@@ -37,4 +39,8 @@ public class Client {
 
     @Column(nullable = false)
     private LocalDate dateInscription;
+
+    // NOUVEAU : 1 client -> * réservations (pas de cascade)
+    @OneToMany(mappedBy = "client")
+    private Set<Reservation> reservations = new HashSet<>();
 }

@@ -27,4 +27,9 @@ public class Maintenance {
 
     @Column(length = 255)
     private String description;
+
+    // NOUVEAU : * maintenances -> 1 véhicule
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "vehicule_id", nullable = false)
+    private Vehicule vehicule;
 }

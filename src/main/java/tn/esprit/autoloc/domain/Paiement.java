@@ -30,4 +30,9 @@ public class Paiement {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ModePaiement modePaiement;
+
+    // NOUVEAU : * paiements -> 1 contrat
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "contrat_id", nullable = false)
+    private Contrat contrat;
 }

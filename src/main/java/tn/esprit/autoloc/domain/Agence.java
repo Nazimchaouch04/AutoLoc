@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "agence")
 @Getter
@@ -29,4 +32,12 @@ public class Agence {
 
     @Column(length = 20)
     private String telephone;
+
+    // NOUVEAU : 1 agence -> * employés
+    @OneToMany(mappedBy = "agence")
+    private Set<Employe> employes = new HashSet<>();
+
+    // NOUVEAU : 1 agence -> * véhicules
+    @OneToMany(mappedBy = "agence")
+    private Set<Vehicule> vehicules = new HashSet<>();
 }

@@ -29,4 +29,18 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatutReservation statut;
+
+    // NOUVEAU : * réservations -> 1 client
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "client_id", nullable = false)
+    private Client client;
+
+    // NOUVEAU : * réservations -> 1 véhicule
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "vehicule_id", nullable = false)
+    private Vehicule vehicule;
+
+    // NOUVEAU : 1 <-> 1 (côté inverse, la clé étrangère est dans contrat)
+    @OneToOne(mappedBy = "reservation")
+    private Contrat contrat;
 }
