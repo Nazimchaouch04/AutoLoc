@@ -2,14 +2,18 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.EquipementRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @AllArgsConstructor
+@Transactional(readOnly = true)
 public class EquipementServiceImpl implements IEquipementService {
 
     private final EquipementRepository equipementRepository;
@@ -26,23 +30,26 @@ public class EquipementServiceImpl implements IEquipementService {
     }
 
     @Override
+    @Transactional
     public Equipement addEquipement(Equipement equipement) {
         return equipementRepository.save(equipement);
     }
 
     @Override
+    @Transactional
     public void removeEquipement(Long equipementId) {
-        if (!equipementRepository.existsById(equipementId)) {
-            throw new ResourceNotFoundException("Equipement introuvable : " + equipementId);
+        Equipement equipement = retrieveEquipement(equipementId);
+        for (Vehicule vehicule : new ArrayList<>(equipement.getVehicules())) {
+            vehicule.removeEquipement(equipement);
         }
-        equipementRepository.deleteById(equipementId);
+        equipementRepository.delete(equipement);
     }
 
     @Override
+    @Transactional
     public Equipement modifyEquipement(Equipement equipement) {
-        if (equipement.getIdEquipement() == null || !equipementRepository.existsById(equipement.getIdEquipement())) {
-            throw new ResourceNotFoundException("Equipement introuvable : " + equipement.getIdEquipement());
-        }
-        return equipementRepository.save(equipement);
+        Equipement existant = retrieveEquipement(equipement.getIdEquipement());
+        existant.setLibelle(equipement.getLibelle());
+        return equipementRepository.save(existant);
     }
 }

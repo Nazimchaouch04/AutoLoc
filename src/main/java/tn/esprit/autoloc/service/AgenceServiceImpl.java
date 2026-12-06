@@ -2,14 +2,20 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.aspect.RequireRole;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.BusinessException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.AgenceRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @AllArgsConstructor
+@Transactional(readOnly = true)
 public class AgenceServiceImpl implements IAgenceService {
 
     private final AgenceRepository agenceRepository;
@@ -26,23 +32,35 @@ public class AgenceServiceImpl implements IAgenceService {
     }
 
     @Override
+    @Transactional
     public Agence addAgence(Agence agence) {
         return agenceRepository.save(agence);
     }
 
     @Override
+    @Transactional
+    @RequireRole({"ADMIN"})
     public void removeAgence(Long agenceId) {
-        if (!agenceRepository.existsById(agenceId)) {
-            throw new ResourceNotFoundException("Agence introuvable : " + agenceId);
+        Agence agence = retrieveAgence(agenceId);
+        if (!agence.getEmployes().isEmpty()) {
+            throw new BusinessException(
+                    "Impossible de supprimer l'agence " + agenceId + " : elle contient encore des employés.");
         }
-        agenceRepository.deleteById(agenceId);
+        // Détacher les véhicules sans les supprimer (pas de cascade REMOVE sur Agence -> Vehicule)
+        for (Vehicule vehicule : new ArrayList<>(agence.getVehicules())) {
+            agence.removeVehicule(vehicule);
+        }
+        agenceRepository.delete(agence);
     }
 
     @Override
+    @Transactional
     public Agence modifyAgence(Agence agence) {
-        if (agence.getIdAgence() == null || !agenceRepository.existsById(agence.getIdAgence())) {
-            throw new ResourceNotFoundException("Agence introuvable : " + agence.getIdAgence());
-        }
-        return agenceRepository.save(agence);
+        Agence existante = retrieveAgence(agence.getIdAgence());
+        existante.setNom(agence.getNom());
+        existante.setVille(agence.getVille());
+        existante.setAdresse(agence.getAdresse());
+        existante.setTelephone(agence.getTelephone());
+        return agenceRepository.save(existante);
     }
 }

@@ -71,4 +71,14 @@ public class Vehicule {
         maintenances.remove(maintenance);
         maintenance.setVehicule(null);
     }
+
+    public void addEquipement(Equipement equipement) {
+        equipements.add(equipement);
+        equipement.getVehicules().add(this);
+    }
+
+    public void removeEquipement(Equipement equipement) {
+        equipements.remove(equipement);
+        equipement.getVehicules().remove(this);
+    }
 }

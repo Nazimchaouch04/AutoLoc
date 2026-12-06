@@ -1,49 +1,55 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.service.IPaiementService;
+import tn.esprit.autoloc.web.dto.AutoLocMapper;
+import tn.esprit.autoloc.web.dto.PaiementRequestDTO;
+import tn.esprit.autoloc.web.dto.PaiementResponseDTO;
 
 import java.util.List;
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("/paiement")
+@Tag(name = "Paiements", description = "Consultation et gestion des paiements")
 public class PaiementRestController {
 
     private final IPaiementService paiementService;
+    private final AutoLocMapper mapper;
 
-    // http://localhost:8081/autoloc/paiement/retrieve-all-paiements
     @GetMapping("/retrieve-all-paiements")
-    public List<Paiement> getPaiements() {
-        return paiementService.retrieveAllPaiements();
+    @Operation(summary = "Lister tous les paiements")
+    public List<PaiementResponseDTO> getPaiements() {
+        return paiementService.retrieveAllPaiements().stream()
+                .map(mapper::toDto)
+                .toList();
     }
 
-    // http://localhost:8081/autoloc/paiement/retrieve-paiement/1
     @GetMapping("/retrieve-paiement/{paiement-id}")
-    public Paiement retrievePaiement(@PathVariable("paiement-id") Long paiementId) {
-        return paiementService.retrievePaiement(paiementId);
+    @Operation(summary = "Consulter un paiement par son identifiant")
+    public PaiementResponseDTO retrievePaiement(@PathVariable("paiement-id") Long paiementId) {
+        return mapper.toDto(paiementService.retrievePaiement(paiementId));
     }
 
-    // http://localhost:8081/autoloc/paiement/add-paiement
-    @PostMapping("/add-paiement")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Paiement addPaiement(@RequestBody Paiement paiement) {
-        return paiementService.addPaiement(paiement);
-    }
-
-    // http://localhost:8081/autoloc/paiement/remove-paiement/1
     @DeleteMapping("/remove-paiement/{paiement-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer un paiement")
     public void removePaiement(@PathVariable("paiement-id") Long paiementId) {
         paiementService.removePaiement(paiementId);
     }
 
-    // http://localhost:8081/autoloc/paiement/modify-paiement
-    @PutMapping("/modify-paiement")
-    public Paiement modifyPaiement(@RequestBody Paiement paiement) {
-        return paiementService.modifyPaiement(paiement);
+    @PutMapping("/modify-paiement/{paiement-id}")
+    @Operation(summary = "Modifier un paiement")
+    public PaiementResponseDTO modifyPaiement(@PathVariable("paiement-id") Long paiementId,
+                                              @Valid @RequestBody PaiementRequestDTO dto) {
+        Paiement paiement = mapper.toEntity(dto);
+        paiement.setIdPaiement(paiementId);
+        return mapper.toDto(paiementService.modifyPaiement(paiement));
     }
 }

@@ -1,107 +1,105 @@
-# 🚗 AutoLoc API — Atelier 1 (Séance 2)
+# 🚗 AutoLoc API — Étude de cas ASI 26-27
 
-> **Démarrage du projet Spring Boot + Maven et première entité JPA**
+> **Plateforme de gestion de location de véhicules multi-agences**
 > 🎓 ESPRIT — UP ASI (Architecture des Systèmes d'Information) — ASI 26-27
 
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-6DB33F?logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-build-C71A36?logo=apachemaven&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-database-4479A1?logo=mysql&logoColor=white)
-![Hibernate](https://img.shields.io/badge/Hibernate-7.4-59666C?logo=hibernate&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL%20%2F%20H2-database-4479A1?logo=mysql&logoColor=white)
+![OpenAPI](https://img.shields.io/badge/Swagger%20%2F%20OpenAPI-3.0.3-85EA2D?logo=swagger&logoColor=black)
 ![Lombok](https://img.shields.io/badge/Lombok-enabled-BC4521)
-![IntelliJ](https://img.shields.io/badge/IntelliJ%20IDEA-IDE-000000?logo=intellijidea&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-15%20passing-brightgreen)
 
 ---
 
 ## 📑 Sommaire
 
-1. [🎯 Objectifs pédagogiques](#-objectifs-pédagogiques)
+1. [🎯 Présentation & État d'avancement](#-présentation--état-davancement)
 2. [🧰 Stack technique](#-stack-technique)
 3. [📋 Prérequis](#-prérequis)
-4. [📂 Structure du projet](#-structure-du-projet)
+4. [📂 Architecture & Structure du projet](#-architecture--structure-du-projet)
 5. [⚙️ Configuration](#️-configuration)
-6. [🗃️ Modèle de données](#️-modèle-de-données)
-7. [🧱 Les entités JPA](#-les-entités-jpa)
-8. [🔑 Stratégies de génération d'identifiants](#-stratégies-de-génération-didentifiants)
-9. [🛠️ Stratégies ddl-auto](#️-stratégies-ddl-auto)
-10. [✨ Lombok : utilisation ciblée](#-lombok--utilisation-ciblée)
-11. [🌱 Bonus : profil dev et données de démo](#-bonus--profil-dev-et-données-de-démo)
-12. [▶️ Lancer l'application](#️-lancer-lapplication)
-13. [✅ Vérifier en base de données](#-vérifier-en-base-de-données)
-14. [🐛 Problèmes rencontrés et solutions](#-problèmes-rencontrés-et-solutions)
-15. [🔀 Workflow Git](#-workflow-git)
-16. [📦 Livrables](#-livrables)
-17. [🗺️ Suite du projet](#️-suite-du-projet)
+6. [🗃️ Modèle de données & Associations JPA](#️-modèle-de-données--associations-jpa)
+7. [🧩 Patrons de conception (GoF)](#-patrons-de-conception-gof)
+8. [🔁 Affectations & Gestion transactionnelle (`@Transactional`)](#-affectations--gestion-transactionnelle-transactional)
+9. [🌐 API REST, DTO, Validation & Swagger](#-api-rest-dto-validation--swagger)
+10. [🔎 Requêtes JPQL, Statistiques & Scheduler](#-requêtes-jpql-statistiques--scheduler)
+11. [🛡️ Couche transverse : Spring AOP](#️-couche-transverse--spring-aop)
+12. [▶️ Lancer l'application et les tests](#️-lancer-lapplication-et-les-tests)
+13. [👤 Auteur](#-auteur)
 
 ---
 
-## 🎯 Objectifs pédagogiques
+## 🎯 Présentation & État d'avancement
 
-- 🏗️ Créer un projet **Spring Boot / Maven** avec IntelliJ IDEA, prêt pour la persistance JPA.
-- 📖 Comprendre l'arborescence générée et le rôle du fichier `pom.xml`.
-- 🔌 Configurer la connexion à une base **MySQL** et les propriétés **Hibernate**.
-- 🧩 Créer des entités JPA propres avec **Lombok** et les bonnes pratiques **Clean Code**.
-- 🔍 Vérifier la **génération automatique du schéma** (DDL) au démarrage.
+**AutoLoc** est une application back-end Spring Boot en architecture en couches (*Layered Architecture*) exposant une API REST pour la gestion multi-agences de location de véhicules : flotte, clients, réservations, contrats, paiements, maintenances, tarification, tâches planifiées et statistiques.
+
+| Séance / Module | Thème | Statut |
+|---|---|---|
+| **Séances 1 & 2** | Init Spring Boot / Maven, MySQL, profil `dev`, `DataLoader`, 9 entités JPA + Lombok | ✅ Implémenté |
+| **Séance 3** | Associations JPA (`@OneToOne`, `@OneToMany`, `@ManyToOne`, `@ManyToMany`), cascade & fetch | ✅ Implémenté |
+| **Séance 4** | Patrons GoF : `Strategy`, `Factory`, `Observer`, `Singleton` | ✅ Implémenté |
+| **Séances 5 & 6** | Couches `Repository` et `Service` (SOLID, injection par constructeur) | ✅ Implémenté |
+| **Séances 7 & 9** | Contrôleurs REST, DTO (`record`), Bean Validation (`@Valid`), Mappers, `@RestControllerAdvice`, OpenAPI/Swagger | ✅ Implémenté |
+| **Séance 8** | Affectations / désaffectations bidirectionnelles & `@Transactional` | ✅ Implémenté |
+| **Séances 10 & 11** | Requêtes dérivées, JPQL, agrégations, pagination, statistiques & Spring Scheduler | ✅ Implémenté |
+| **Séance 12** | Spring AOP : journalisation, mesure de performance, contrôle de rôle (`@RequireRole`) | ✅ Implémenté |
+| **Séance 13** | Suite de tests (H2 en mémoire, intégration, `MockMvc`) & qualité | ✅ Implémenté (15 tests) |
 
 ---
 
 ## 🧰 Stack technique
 
-| Technologie | Version | Rôle |
+| Technologie | Version / Détail | Rôle |
 |---|---|---|
 | ☕ **Java** | 17 | Langage |
-| 🍃 **Spring Boot** | 4.1.1 | Framework applicatif |
-| 📦 **Maven** | wrapper (`mvnw`) | Gestion des dépendances et build |
-| 🗄️ **Spring Data JPA** | 4.1.1 | Accès aux données |
-| 🐘 **Hibernate ORM** | 7.4.5 | Implémentation JPA |
-| 🐬 **MySQL / MariaDB** | 3306 | Base de données (`autoloc_db`) |
-| 🌶️ **Lombok** | 1.18.x | Réduction du code répétitif |
-| ✔️ **Validation** | starter | Validation des données (ateliers suivants) |
-| 🔥 **DevTools** | starter | Rechargement automatique en développement |
-| 🧠 **IntelliJ IDEA** | 2026.1 | IDE |
-
-### Dépendances Maven
-
-- `spring-boot-starter-web`
-- `spring-boot-starter-data-jpa`
-- `mysql-connector-j`
-- `lombok`
-- `spring-boot-starter-validation`
-- `spring-boot-devtools`
+| 🍃 **Spring Boot** | 4.1.1 | Framework applicatif (`webmvc`, `data-jpa`, `validation`, `aspectj`, `actuator`) |
+| 📦 **Maven** | Wrapper (`mvnw`) | Gestion des dépendances et build |
+| 🗄️ **MySQL / MariaDB** | Port `3306` (`autoloc_db`) | Base de données en développement |
+| 🧪 **H2 Database** | En mémoire (`MODE=MySQL`) | Base de données pour les tests automatisés |
+| 📖 **SpringDoc OpenAPI** | `3.0.3` | Documentation interactive Swagger UI |
+| 🌶️ **Lombok** | Annotation processing | Réduction du code répétitif (`@Getter`, `@Setter`, `@Slf4j`, `@AllArgsConstructor`) |
 
 ---
 
 ## 📋 Prérequis
 
-- ✅ **JDK 17+** installé et configuré dans IntelliJ IDEA
-- ✅ **IntelliJ IDEA** (Community ou Ultimate)
-- ✅ Un serveur **MySQL / MariaDB** démarré (ex. via XAMPP) sur le port `3306`
-- ✅ Un client SQL (phpMyAdmin, MySQL Workbench, DBeaver…)
-- ✅ **Postman** (ateliers suivants)
-- ✅ **Git** et un compte GitHub
-- ✅ Plugin **Lombok** installé et *Annotation Processing* activé dans IntelliJ
+- ✅ **JDK 17+**
+- ✅ **MySQL / MariaDB** démarré sur le port `3306` pour lancer l'application avec le profil `dev` (inutile pour `mvnw test`, qui utilise H2 en mémoire)
+- ✅ Plugin **Lombok** installé et *Enable annotation processing* activé dans IntelliJ IDEA
 
 ---
 
-## 📂 Structure du projet
+## 📂 Architecture & Structure du projet
 
 ```
 autoloc-api
+├── 📁 docs
+│   ├── 📄 index.html
+│   └── 🖼️ modele-ea-autoloc.png
 ├── 📁 src
 │   ├── 📁 main
 │   │   ├── 📁 java/tn/esprit/autoloc
-│   │   │   ├── 📄 AutolocApiApplication.java
-│   │   │   ├── 📁 config          → configuration (DataLoader)
-│   │   │   ├── 📁 domain          → entités JPA et énumérations
-│   │   │   ├── 📁 repository      → interfaces Spring Data JPA
-│   │   │   ├── 📁 service         → couche métier (Atelier 4)
+│   │   │   ├── 📄 AutolocApiApplication.java          (@EnableScheduling)
+│   │   │   ├── 📁 aspect                              → LoggingAspect, PerformanceAspect, RoleCheckAspect, @RequireRole
+│   │   │   ├── 📁 config                              → DataLoader (@Profile("dev")), OpenApiConfig
+│   │   │   ├── 📁 domain                              → 9 entités JPA + 5 énumérations
+│   │   │   ├── 📁 exception                           → GlobalExceptionHandler, ResourceNotFoundException, BusinessException, UnauthorizedRoleException
+│   │   │   ├── 📁 repository                          → 9 interfaces JpaRepository (requêtes dérivées, JPQL, pagination)
+│   │   │   ├── 📁 scheduler                           → ContratEcheanceScheduler
+│   │   │   ├── 📁 service                             → 9 services CRUD/métier + StatistiqueService + TarificationService
+│   │   │   │   ├── 📁 event                           → Pattern Observer (ReservationObserver, ReservationEventPublisher, Audit & Notification)
+│   │   │   │   └── 📁 tarification                    → Patterns Strategy, Factory & Singleton
 │   │   │   └── 📁 web
-│   │   │       ├── 📁 controller  → contrôleurs REST (Atelier 5)
-│   │   │       └── 📁 dto         → DTO (Atelier 6)
+│   │   │       ├── 📁 controller                      → 11 contrôleurs REST (entités, tarification, statistiques)
+│   │   │       └── 📁 dto                             → Request/Response DTOs (@Valid) + VehiculeMapper + AutoLocMapper
 │   │   └── 📁 resources
 │   │       ├── ⚙️ application.properties
 │   │       └── ⚙️ application-dev.properties
 │   └── 📁 test
+│       ├── 📁 java/tn/esprit/autoloc                  → AssociationsCascadeTest, TarificationStrategyTest, AutoLocWorkflowIntegrationTest, AutoLocWebMvcTest
+│       └── 📁 resources/application.properties        → Configuration H2 en mémoire
 └── 📄 pom.xml
 ```
 
@@ -109,240 +107,122 @@ autoloc-api
 
 ## ⚙️ Configuration
 
-### `application.properties` (configuration commune)
+### `src/main/resources/application.properties`
 
-```properties
-spring.application.name=autoloc-api
-server.port=8081
+- Port : `8081` (context-path : `/autoloc`)
+- Base de données : `jdbc:mysql://localhost:3306/autoloc_db?createDatabaseIfNotExist=true`
+- Profil actif : `dev`
 
-# Connexion à la base de données
-spring.datasource.url=jdbc:mysql://localhost:3306/autoloc_db?createDatabaseIfNotExist=true
-spring.datasource.username=root
-spring.datasource.password=
+### `src/main/resources/application-dev.properties`
 
-# Profil actif
-spring.profiles.active=dev
-```
+- `spring.jpa.hibernate.ddl-auto=update`
+- Logs SQL activés (`show-sql=true`, `format_sql=true`)
+- `DataLoader` (`@Profile("dev")`) : insère 3 véhicules de démonstration au premier démarrage si la table est vide.
 
-### `application-dev.properties` (configuration de développement)
+### `src/test/resources/application.properties`
 
-```properties
-# Hibernate / JPA
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-
-# Logs
-logging.level.org.hibernate.SQL=DEBUG
-logging.level.tn.esprit.autoloc=DEBUG
-```
-
-### 💡 Points à retenir
-
-- 🆕 `createDatabaseIfNotExist=true` : le pilote crée la base `autoloc_db` si elle n'existe pas.
-- 🔄 `ddl-auto=update` : Hibernate crée ou met à jour les tables à partir des entités.
-- 🔐 **Sécurité** : ne jamais versionner un vrai mot de passe. Utiliser une variable d'environnement, par exemple `spring.datasource.password=${DB_PASSWORD:}`.
-- 🚪 Le port **8081** est utilisé car le port 8080 était déjà occupé par Apache (`httpd.exe`).
+- Base **H2 en mémoire** (`jdbc:h2:mem:autoloc_test;MODE=MySQL;DB_CLOSE_DELAY=-1`, `ddl-auto=create-drop`) pour exécuter les tests indépendamment de MySQL.
 
 ---
 
-## 🗃️ Modèle de données
-
-Neuf entités, **sans association** à ce stade. Les relations seront ajoutées à l'**Atelier 2**.
+## 🗃️ Modèle de données & Associations JPA
 
 ![Modèle Entités/Associations - Étude de cas AutoLoc](docs/modele-ea-autoloc.png)
 
-*Modèle Entités/Associations — Étude de cas « AutoLoc »*
+### Entités et relations (`tn.esprit.autoloc.domain`)
 
-> ⏳ Ce diagramme est le modèle cible. Dans cet atelier, les tables ne contiennent **aucune clé étrangère** : les associations seront ajoutées à l'Atelier 2.
-
----
-
-## 🧱 Les entités JPA
-
-Toutes les entités sont dans le package `tn.esprit.autoloc.domain`.
-
-| 🧩 Entité | 🔑 Identifiant | 📝 Attributs principaux |
+| Entité | Identifiant | Associations & Stratégies JPA |
 |---|---|---|
-| 🚘 **Vehicule** | `idVehicule` | immatriculation (unique), marque, modele, categorie, tarifJournalier, statut |
-| 🏢 **Agence** | `idAgence` | nom, ville, adresse, telephone |
-| 🙋 **Client** | `idClient` | nom, prenom, email (unique), telephone, numPermis (unique), dateInscription |
-| 👔 **Employe** | `idEmploye` | nom, prenom, role |
-| 🧰 **Equipement** | `idEquipement` | libelle |
-| 📅 **Reservation** | `idReservation` | dateDebut, dateFin, statut |
-| 📃 **Contrat** | `idContrat` | dateSignature, montantTotal, valide |
-| 💳 **Paiement** | `idPaiement` | montant, datePaiement, modePaiement |
-| 🔧 **Maintenance** | `idMaintenance` | dateDebut, dateFin, description |
+| **Agence** | `idAgence` | `@OneToMany` vers `Employe` et `Vehicule` (sans cascade `REMOVE` pour préserver les véhicules) |
+| **Vehicule** | `idVehicule` | `@ManyToOne(LAZY)` vers `Agence` · `@OneToMany(ALL, orphanRemoval = true)` vers `Maintenance` · `@OneToMany` vers `Reservation` · `@ManyToMany(PERSIST, MERGE)` vers `Equipement` (`vehicule_equipement`) |
+| **Equipement** | `idEquipement` | `@ManyToMany(mappedBy = "equipements")` vers `Vehicule` |
+| **Client** | `idClient` | `@OneToMany(mappedBy = "client")` vers `Reservation` |
+| **Employe** | `idEmploye` | `@ManyToOne(LAZY, optional = false)` vers `Agence` |
+| **Reservation** | `idReservation` | `@ManyToOne(LAZY, optional = false)` vers `Client` et `Vehicule` · `@OneToOne(mappedBy = "reservation")` vers `Contrat` |
+| **Contrat** | `idContrat` | `@OneToOne(LAZY, optional = false)` vers `Reservation` · `@OneToMany(ALL, orphanRemoval = true)` vers `Paiement` |
+| **Paiement** | `idPaiement` | `@ManyToOne(LAZY, optional = false)` vers `Contrat` |
+| **Maintenance** | `idMaintenance` | `@ManyToOne(LAZY, optional = false)` vers `Vehicule` |
 
-### 🏷️ Les énumérations
+### Énumérations (`@Enumerated(EnumType.STRING)`)
 
-| Enum | Valeurs |
-|---|---|
-| `StatutVehicule` | `DISPONIBLE`, `LOUE`, `MAINTENANCE` |
-| `CategorieVehicule` | `CITADINE`, `BERLINE`, `SUV`, `UTILITAIRE` |
-| `RoleEmploye` | `AGENT`, `MANAGER` |
-| `StatutReservation` | `EN_ATTENTE`, `CONFIRMEE`, `ANNULEE`, `TERMINEE` |
-| `ModePaiement` | `CARTE`, `ESPECES`, `VIREMENT` |
-
-Les énumérations sont stockées avec `@Enumerated(EnumType.STRING)` : on enregistre le **nom** de la valeur (plus robuste que la position `ORDINAL`).
-
-### 🧪 Exemple : l'entité `Vehicule`
-
-```java
-@Entity
-@Table(name = "vehicule")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class Vehicule {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idVehicule;
-
-    @Column(nullable = false, unique = true, length = 20)
-    private String immatriculation;
-
-    @Column(nullable = false, length = 50)
-    private String marque;
-
-    @Column(nullable = false, length = 50)
-    private String modele;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private CategorieVehicule categorie;
-
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal tarifJournalier;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private StatutVehicule statut;
-}
-```
-
-### 📌 Annotations utilisées
-
-| Annotation | Rôle |
-|---|---|
-| `@Entity` | Déclare une classe persistée en base |
-| `@Table` | Nom de la table |
-| `@Id` | Clé primaire |
-| `@GeneratedValue` | Génération automatique de l'identifiant |
-| `@Column` | Contraintes de colonne (`nullable`, `unique`, `length`, `precision`, `scale`) |
-| `@Enumerated` | Mode de stockage d'une énumération |
+`CategorieVehicule` (`CITADINE`, `BERLINE`, `SUV`, `UTILITAIRE`) · `StatutVehicule` (`DISPONIBLE`, `LOUE`, `MAINTENANCE`) · `RoleEmploye` (`AGENT`, `MANAGER`) · `StatutReservation` (`EN_ATTENTE`, `CONFIRMEE`, `ANNULEE`, `TERMINEE`) · `ModePaiement` (`CARTE`, `ESPECES`, `VIREMENT`)
 
 ---
 
-## 🔑 Stratégies de génération d'identifiants
+## 🧩 Patrons de conception (GoF)
 
-Choix retenu pour AutoLoc : **`IDENTITY`** (auto-incrément MySQL).
-
-| Stratégie | Principe | Avantages / limites |
+| Patron | Implémentation | Rôle dans AutoLoc |
 |---|---|---|
-| 🆔 **IDENTITY** | Colonne `AUTO_INCREMENT` gérée par le SGBD | Simple, natif MySQL. Désactive le batching des INSERT |
-| 🔢 **SEQUENCE** | Séquence gérée par le SGBD | Performante, compatible batching. Indisponible sur MySQL avant 8.0 |
-| 🗂️ **TABLE** | Table dédiée simulant une séquence | Portable mais coûteuse |
-| 🤖 **AUTO** | Hibernate choisit selon le dialecte | Pratique mais moins prévisible |
+| **Singleton** | `TarificationConfigSingleton` | Centralise les barèmes globaux (coût équipement/jour `10.00`, majoration week-end `1.15`, remise longue durée `0.85`, seuil `7` jours) |
+| **Strategy** | `TarificationStrategy`, `TarifStandardStrategy`, `TarifWeekendStrategy`, `TarifLongueDureeStrategy` | Calcule le montant de la location selon la période (standard, week-end ≤ 3j, longue durée ≥ 7j) et les équipements |
+| **Factory** | `TarificationStrategyFactory` | Sélectionne dynamiquement la stratégie de tarification adaptée |
+| **Observer** | `ReservationObserver`, `ReservationEventPublisher`, `AuditReservationObserver`, `NotificationClientObserver` | Journalise les transitions d'état et déclenche les notifications client lors de la confirmation ou l'annulation d'une réservation |
 
 ---
 
-## 🛠️ Stratégies ddl-auto
+## 🔁 Affectations & Gestion transactionnelle (`@Transactional`)
 
-| Valeur | Comportement | Usage |
+Les services utilisent `@Transactional(readOnly = true)` par défaut et `@Transactional` sur les mutations afin de garantir l'atomicité et la cohérence bidirectionnelle :
+
+- **Véhicule ↔ Agence / Équipements** : `affecterVehiculeAgence`, `desaffecterVehiculeAgence`, `affecterEquipementVehicule`, `desaffecterEquipementVehicule`
+- **Employé ↔ Agence** : `addEmployePourAgence`, `affecterAgenceEmploye`, `transfererEmployeAgence`
+- **Maintenance ↔ Véhicule** : `planifierMaintenance` (passage en `MAINTENANCE`), `cloturerMaintenance` (retour à `DISPONIBLE`)
+- **Réservation** : `creerReservation` (contrôle de chevauchement via JPQL), `confirmerReservation`, `annulerReservation`, `terminerReservation`
+- **Contrat & Paiements** : `genererContratDepuisReservation` (calcul automatique via `ITarificationService`), `ajouterPaiement`, `retirerPaiement` (suppression via `orphanRemoval`), `resilierContrat`
+
+---
+
+## 🌐 API REST, DTO, Validation & Swagger
+
+Base URL : `http://localhost:8081/autoloc`
+
+- **Swagger UI** : `http://localhost:8081/autoloc/swagger-ui.html`
+- **Spécification OpenAPI** : `http://localhost:8081/autoloc/v3/api-docs`
+
+### Principaux groupes d'endpoints
+
+| Contrôleur | Préfixe | Exemples d'endpoints |
 |---|---|---|
-| ⛔ `none` | Ne touche pas au schéma | Production avec outil de migration |
-| 🛡️ `validate` | Compare entités et schéma, erreur si différence | Préproduction / production |
-| 🔄 `update` | Ajoute tables et colonnes manquantes, sans rien supprimer | **Développement (choix AutoLoc)** |
-| 💥 `create` | Supprime puis recrée les tables à chaque démarrage | Tests ponctuels, données perdues |
-| 🧹 `create-drop` | Comme `create`, plus suppression à l'arrêt | Tests automatisés |
+| `AgenceRestController` | `/agence` | `GET /retrieve-all-agences`, `POST /add-agence`, `PUT /modify-agence/{id}`, `DELETE /remove-agence/{id}` |
+| `EmployeRestController` | `/employe` | CRUD + `PUT /affecter-agence/{idAgence}/{idEmploye}` |
+| `VehiculeRestController` | `/vehicule` | CRUD + `GET /par-statut`, `GET /disponibles`, `PUT /{id}/affecter-agence/{idAgence}`, `PUT /{id}/desaffecter-agence`, `PUT /{id}/affecter-equipement/{idEquipement}`, `DELETE /{id}/desaffecter-equipement/{idEquipement}` |
+| `EquipementRestController` | `/equipement` | CRUD complet |
+| `ClientRestController` | `/client` | CRUD complet |
+| `MaintenanceRestController` | `/maintenance` | `POST /planifier/{vehicule-id}`, `PUT /cloturer/{maintenance-id}`, CRUD |
+| `ReservationRestController` | `/reservation` | `POST /add-reservation`, `PUT /{id}/confirmer`, `PUT /{id}/annuler`, `PUT /{id}/terminer`, CRUD |
+| `ContratRestController` | `/contrat` | `POST /generer/{reservation-id}`, `POST /{id}/paiements`, `DELETE /{id}/paiements/{paiement-id}`, `PUT /{id}/resilier`, CRUD |
+| `PaiementRestController` | `/paiement` | Consultation, modification, suppression |
+| `TarificationRestController` | `/tarification` | `GET /calculer?vehiculeId=...&dateDebut=...&dateFin=...` |
+| `StatistiqueController` | `/statistiques` | `GET /agences`, `GET /global` |
 
-> ⚠️ `update` est adapté au développement uniquement. Une colonne renommée dans le code est **dupliquée**, pas migrée.
-
----
-
-## ✨ Lombok : utilisation ciblée
-
-Les entités utilisent uniquement :
-
-- `@Getter` et `@Setter`
-- `@NoArgsConstructor` (obligatoire pour JPA)
-- `@AllArgsConstructor`
-
-❌ **`@Data` est volontairement évité** sur les entités : il génère `toString`, `equals` et `hashCode` sur tous les champs, y compris les associations. Avec des relations bidirectionnelles (Atelier 2), cela provoque une boucle infinie (`StackOverflowError`).
+Toutes les entrées sont validées par **Bean Validation** (`@Valid`) et les erreurs sont normalisées par `GlobalExceptionHandler` (`400 Bad Request`, `403 Forbidden`, `404 Not Found`).
 
 ---
 
-## 🌱 Bonus : profil dev et données de démo
+## 🔎 Requêtes JPQL, Statistiques & Scheduler
 
-### 🎛️ Profil `dev`
-
-Un **profil Spring** regroupe la configuration propre à un environnement.
-
-| Fichier | Contenu |
-|---|---|
-| `application.properties` | Configuration commune + `spring.profiles.active=dev` |
-| `application-dev.properties` | Réglages de développement (`ddl-auto`, logs SQL) |
-
-Au démarrage, la console confirme :
-
-```
-The following 1 profile is active: "dev"
-```
-
-**Bénéfices :** séparation des environnements, sécurité (pas de réglages de dev en production), même code pour plusieurs configurations.
-
-### 📥 `CommandLineRunner` : véhicules de démonstration
-
-Classe `DataLoader` (package `config`) : insère **3 véhicules** au démarrage.
-
-```java
-@Configuration
-@Profile("dev")
-public class DataLoader {
-
-    @Bean
-    CommandLineRunner initVehicules(VehiculeRepository repository) {
-        return args -> {
-            if (repository.count() > 0) {
-                return;
-            }
-            repository.saveAll(List.of(
-                    new Vehicule(null, "123 TUN 4567", "Renault", "Clio",
-                            CategorieVehicule.CITADINE, new BigDecimal("80.00"), StatutVehicule.DISPONIBLE),
-                    new Vehicule(null, "234 TUN 5678", "Peugeot", "508",
-                            CategorieVehicule.BERLINE, new BigDecimal("150.00"), StatutVehicule.DISPONIBLE),
-                    new Vehicule(null, "345 TUN 6789", "Toyota", "RAV4",
-                            CategorieVehicule.SUV, new BigDecimal("220.00"), StatutVehicule.LOUE)
-            ));
-        };
-    }
-}
-```
-
-| Élément | Explication |
-|---|---|
-| `CommandLineRunner` | S'exécute une fois, après le démarrage complet de l'application |
-| `@Profile("dev")` | Le composant n'existe qu'avec le profil `dev` : pas de fausses données en production |
-| `count() > 0` | Rend l'insertion **idempotente** : pas de doublons ni d'erreur d'unicité au redémarrage |
-| `null` en 1er argument | L'identifiant est généré par la base (`IDENTITY`) |
+- **Recherche avancée paginée (`VehiculeRepository`)** : recherche des véhicules disponibles par ville, catégorie et période en excluant les véhicules en maintenance ou déjà réservés (`Page<Vehicule>`).
+- **Agrégations JPQL (`ContratRepository`, `PaiementRepository`)** : chiffre d'affaires par agence, chiffre d'affaires global, détection des contrats arrivant à échéance.
+- **Statistiques (`StatistiqueController`)** : taux d'occupation et chiffre d'affaires par agence + totaux globaux.
+- **Tâches planifiées (`ContratEcheanceScheduler`)** :
+  - `libererVehiculesFinLocation()` (`0 0 1 * * *`) : clôture les réservations confirmées expirées et libère les véhicules (`DISPONIBLE`).
+  - `alerterContratsProcheEcheance()` (`0 0 8 * * *`) : détecte et journalise les contrats arrivant à échéance dans les 48 heures.
 
 ---
 
-## ▶️ Lancer l'application
+## 🛡️ Couche transverse : Spring AOP
 
-### Depuis IntelliJ
+Implémentée dans `tn.esprit.autoloc.aspect` avec `spring-boot-starter-aspectj` :
 
-1. Ouvrir `AutolocApiApplication.java`
-2. Cliquer sur ▶ **Run**
-3. Vérifier dans la console :
-   - `The following 1 profile is active: "dev"`
-   - les requêtes DDL `create table ...`
-   - `Started AutolocApiApplication in ... seconds`
+- **`LoggingAspect`** : trace les entrées, sorties et exceptions des méthodes de la couche `service`.
+- **`PerformanceAspect`** : mesure le temps d'exécution (`@Around`) des appels de services et signale les traitements lents (`> 500 ms`).
+- **`RoleCheckAspect` + `@RequireRole`** : contrôle le rôle transmis via l'en-tête HTTP `X-User-Role` sur les opérations sensibles (`removeAgence`, `affecterAgenceEmploye`, `resilierContrat`), renvoyant `403 Forbidden` si le rôle est insuffisant.
 
-### Depuis la ligne de commande
+---
+
+## ▶️ Lancer l'application et les tests
+
+### Démarrer l'API (profil `dev` avec MySQL)
 
 ```bash
 # Windows
@@ -352,76 +232,22 @@ mvnw.cmd spring-boot:run
 ./mvnw spring-boot:run
 ```
 
-L'application écoute sur **http://localhost:8081**.
-
----
-
-## ✅ Vérifier en base de données
-
-```sql
-USE autoloc_db;
-SHOW TABLES;
-DESCRIBE vehicule;
-SELECT * FROM vehicule;
-```
-
-Résultat attendu : **9 tables**
-
-`agence` · `client` · `contrat` · `employe` · `equipement` · `maintenance` · `paiement` · `reservation` · `vehicule`
-
-Et **3 lignes** dans `vehicule` grâce au `CommandLineRunner`.
-
----
-
-## 🐛 Problèmes rencontrés et solutions
-
-| 🚨 Problème | 🔎 Cause | ✅ Solution |
-|---|---|---|
-| `Port 8080 was already in use` | Apache (`httpd.exe`) occupe le port | Ajouter `server.port=8081` |
-| `Cannot Create Class : already exists` | Fichier créé avec le mauvais type | Supprimer puis recréer en choisissant **Enum** |
-| Getters/setters en rouge | Annotation processing désactivé | Activer *Enable annotation processing* |
-| `Repository not found` au push | Dépôt GitHub inexistant ou non authentifié | Créer le dépôt, puis `git remote set-url origin ...` |
-| `Database version: 5.5.5` | Numéro de compatibilité de **MariaDB** (XAMPP) | Sans conséquence pour cet atelier |
-
----
-
-## 🔀 Workflow Git
+### Exécuter la suite de tests (H2 en mémoire)
 
 ```bash
-git add .
-git commit -m "Atelier 1 : init projet Spring Boot + entité Vehicule"
-git push -u origin main
+# Windows
+mvnw.cmd test
+
+# Linux / macOS
+./mvnw test
 ```
 
-| 📝 Commit | Contenu |
-|---|---|
-| `Atelier 1 : init projet Spring Boot + entité Vehicule` | Projet, configuration, entité `Vehicule` |
-| `Prépa Atelier 2 : entités restantes sans associations` | 8 entités et 3 énumérations |
-| `Bonus : profil dev et CommandLineRunner de demo` | Profil `dev` et données de démonstration |
-
----
-
-## 📦 Livrables
-
-- [x] Projet Spring Boot exécutable, connecté à MySQL
-- [x] Entité `Vehicule` propre (Lombok ciblé, sans getters/setters manuels)
-- [x] `application.properties` configuré et versionné
-- [x] Logs applicatifs lisibles (INFO au démarrage, DEBUG pour le SQL)
-- [x] 9 entités JPA générant leurs tables
-- [x] Premier commit poussé sur GitHub
-- [x] Bonus : `CommandLineRunner` + profil `dev`
-
----
-
-## 🗺️ Suite du projet
-
-| Atelier | Contenu |
-|---|---|
-| 🔗 **Atelier 2** | Associations (`@OneToMany`, `@ManyToOne`, `@ManyToMany`, `@OneToOne`), cascade et fetch |
-| 🗂️ **Atelier 3** | Repositories Spring Data JPA |
-| 🧠 **Atelier 4** | Couche service (logique métier) |
-| 🌐 **Atelier 5** | Contrôleurs REST |
-| 📨 **Atelier 6** | DTO et validation |
+Tests inclus (`15/15` passants) :
+- `AutolocApiApplicationTests` : chargement du contexte Spring Boot
+- `AssociationsCascadeTest` : vérification des cascades `PERSIST`, `REMOVE`, `orphanRemoval` et `@ManyToMany`
+- `TarificationStrategyTest` : validation des stratégies de tarification, Factory et Singleton
+- `AutoLocWorkflowIntegrationTest` : scénario bout-en-bout (affectations, réservations, anti-chevauchement, contrat, paiement, statistiques et scheduler)
+- `AutoLocWebMvcTest` : validation DTO (`400`), endpoints REST, statistiques et contrôle d'accès AOP (`403` / `204`)
 
 ---
 

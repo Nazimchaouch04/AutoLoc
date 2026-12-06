@@ -1,49 +1,69 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.service.IMaintenanceService;
+import tn.esprit.autoloc.web.dto.AutoLocMapper;
+import tn.esprit.autoloc.web.dto.MaintenanceRequestDTO;
+import tn.esprit.autoloc.web.dto.MaintenanceResponseDTO;
 
 import java.util.List;
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("/maintenance")
+@Tag(name = "Maintenances", description = "Planification et clôture des maintenances véhicules")
 public class MaintenanceRestController {
 
     private final IMaintenanceService maintenanceService;
+    private final AutoLocMapper mapper;
 
-    // http://localhost:8081/autoloc/maintenance/retrieve-all-maintenances
     @GetMapping("/retrieve-all-maintenances")
-    public List<Maintenance> getMaintenances() {
-        return maintenanceService.retrieveAllMaintenances();
+    @Operation(summary = "Lister toutes les maintenances")
+    public List<MaintenanceResponseDTO> getMaintenances() {
+        return maintenanceService.retrieveAllMaintenances().stream()
+                .map(mapper::toDto)
+                .toList();
     }
 
-    // http://localhost:8081/autoloc/maintenance/retrieve-maintenance/1
     @GetMapping("/retrieve-maintenance/{maintenance-id}")
-    public Maintenance retrieveMaintenance(@PathVariable("maintenance-id") Long maintenanceId) {
-        return maintenanceService.retrieveMaintenance(maintenanceId);
+    @Operation(summary = "Consulter une maintenance")
+    public MaintenanceResponseDTO retrieveMaintenance(@PathVariable("maintenance-id") Long maintenanceId) {
+        return mapper.toDto(maintenanceService.retrieveMaintenance(maintenanceId));
     }
 
-    // http://localhost:8081/autoloc/maintenance/add-maintenance
-    @PostMapping("/add-maintenance")
+    @PostMapping("/planifier/{vehicule-id}")
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance addMaintenance(@RequestBody Maintenance maintenance) {
-        return maintenanceService.addMaintenance(maintenance);
+    @Operation(summary = "Planifier une maintenance pour un véhicule")
+    public MaintenanceResponseDTO planifierMaintenance(@PathVariable("vehicule-id") Long vehiculeId,
+                                                       @Valid @RequestBody MaintenanceRequestDTO dto) {
+        return mapper.toDto(maintenanceService.planifierMaintenance(vehiculeId, mapper.toEntity(dto)));
     }
 
-    // http://localhost:8081/autoloc/maintenance/remove-maintenance/1
+    @PutMapping("/cloturer/{maintenance-id}")
+    @Operation(summary = "Clôturer une maintenance et rendre le véhicule disponible")
+    public MaintenanceResponseDTO cloturerMaintenance(@PathVariable("maintenance-id") Long maintenanceId) {
+        return mapper.toDto(maintenanceService.cloturerMaintenance(maintenanceId));
+    }
+
     @DeleteMapping("/remove-maintenance/{maintenance-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer une maintenance")
     public void removeMaintenance(@PathVariable("maintenance-id") Long maintenanceId) {
         maintenanceService.removeMaintenance(maintenanceId);
     }
 
-    // http://localhost:8081/autoloc/maintenance/modify-maintenance
-    @PutMapping("/modify-maintenance")
-    public Maintenance modifyMaintenance(@RequestBody Maintenance maintenance) {
-        return maintenanceService.modifyMaintenance(maintenance);
+    @PutMapping("/modify-maintenance/{maintenance-id}")
+    @Operation(summary = "Modifier une maintenance")
+    public MaintenanceResponseDTO modifyMaintenance(@PathVariable("maintenance-id") Long maintenanceId,
+                                                    @Valid @RequestBody MaintenanceRequestDTO dto) {
+        Maintenance maintenance = mapper.toEntity(dto);
+        maintenance.setIdMaintenance(maintenanceId);
+        return mapper.toDto(maintenanceService.modifyMaintenance(maintenance));
     }
 }

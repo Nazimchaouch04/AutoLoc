@@ -12,6 +12,14 @@ public interface IReservationService {
 
     Reservation addReservation(Reservation reservation);
 
+    Reservation creerReservation(Long idClient, Long idVehicule, Reservation reservation);
+
+    Reservation confirmerReservation(Long idReservation);
+
+    Reservation annulerReservation(Long idReservation);
+
+    Reservation terminerReservation(Long idReservation);
+
     void removeReservation(Long reservationId);
 
     Reservation modifyReservation(Reservation reservation);

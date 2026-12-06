@@ -12,6 +12,10 @@ public interface IMaintenanceService {
 
     Maintenance addMaintenance(Maintenance maintenance);
 
+    Maintenance planifierMaintenance(Long idVehicule, Maintenance maintenance);
+
+    Maintenance cloturerMaintenance(Long idMaintenance);
+
     void removeMaintenance(Long maintenanceId);
 
     Maintenance modifyMaintenance(Maintenance maintenance);

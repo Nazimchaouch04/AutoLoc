@@ -43,4 +43,14 @@ public class Client {
     // NOUVEAU : 1 client -> * réservations (pas de cascade)
     @OneToMany(mappedBy = "client")
     private Set<Reservation> reservations = new HashSet<>();
+
+    public void addReservation(Reservation reservation) {
+        reservations.add(reservation);
+        reservation.setClient(this);
+    }
+
+    public void removeReservation(Reservation reservation) {
+        reservations.remove(reservation);
+        reservation.setClient(null);
+    }
 }

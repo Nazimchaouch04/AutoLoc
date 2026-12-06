@@ -1,49 +1,62 @@
 package tn.esprit.autoloc.web.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.service.IAgenceService;
+import tn.esprit.autoloc.web.dto.AgenceRequestDTO;
+import tn.esprit.autoloc.web.dto.AgenceResponseDTO;
+import tn.esprit.autoloc.web.dto.AutoLocMapper;
 
 import java.util.List;
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("/agence")
+@Tag(name = "Agences", description = "Gestion des agences de location")
 public class AgenceRestController {
 
     private final IAgenceService agenceService;
+    private final AutoLocMapper mapper;
 
-    // http://localhost:8081/autoloc/agence/retrieve-all-agences
     @GetMapping("/retrieve-all-agences")
-    public List<Agence> getAgences() {
-        return agenceService.retrieveAllAgences();
+    @Operation(summary = "Lister toutes les agences")
+    public List<AgenceResponseDTO> getAgences() {
+        return agenceService.retrieveAllAgences().stream()
+                .map(mapper::toDto)
+                .toList();
     }
 
-    // http://localhost:8081/autoloc/agence/retrieve-agence/1
     @GetMapping("/retrieve-agence/{agence-id}")
-    public Agence retrieveAgence(@PathVariable("agence-id") Long agenceId) {
-        return agenceService.retrieveAgence(agenceId);
+    @Operation(summary = "Consulter une agence par son identifiant")
+    public AgenceResponseDTO retrieveAgence(@PathVariable("agence-id") Long agenceId) {
+        return mapper.toDto(agenceService.retrieveAgence(agenceId));
     }
 
-    // http://localhost:8081/autoloc/agence/add-agence
     @PostMapping("/add-agence")
     @ResponseStatus(HttpStatus.CREATED)
-    public Agence addAgence(@RequestBody Agence agence) {
-        return agenceService.addAgence(agence);
+    @Operation(summary = "Créer une nouvelle agence")
+    public AgenceResponseDTO addAgence(@Valid @RequestBody AgenceRequestDTO dto) {
+        return mapper.toDto(agenceService.addAgence(mapper.toEntity(dto)));
     }
 
-    // http://localhost:8081/autoloc/agence/remove-agence/1
     @DeleteMapping("/remove-agence/{agence-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer une agence")
     public void removeAgence(@PathVariable("agence-id") Long agenceId) {
         agenceService.removeAgence(agenceId);
     }
 
-    // http://localhost:8081/autoloc/agence/modify-agence
-    @PutMapping("/modify-agence")
-    public Agence modifyAgence(@RequestBody Agence agence) {
-        return agenceService.modifyAgence(agence);
+    @PutMapping("/modify-agence/{agence-id}")
+    @Operation(summary = "Modifier une agence existante")
+    public AgenceResponseDTO modifyAgence(@PathVariable("agence-id") Long agenceId,
+                                          @Valid @RequestBody AgenceRequestDTO dto) {
+        Agence agence = mapper.toEntity(dto);
+        agence.setIdAgence(agenceId);
+        return mapper.toDto(agenceService.modifyAgence(agence));
     }
 }

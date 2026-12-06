@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.PaiementRepository;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @Service
 @AllArgsConstructor
+@Transactional(readOnly = true)
 public class PaiementServiceImpl implements IPaiementService {
 
     private final PaiementRepository paiementRepository;
@@ -26,23 +28,28 @@ public class PaiementServiceImpl implements IPaiementService {
     }
 
     @Override
+    @Transactional
     public Paiement addPaiement(Paiement paiement) {
         return paiementRepository.save(paiement);
     }
 
     @Override
+    @Transactional
     public void removePaiement(Long paiementId) {
-        if (!paiementRepository.existsById(paiementId)) {
-            throw new ResourceNotFoundException("Paiement introuvable : " + paiementId);
+        Paiement paiement = retrievePaiement(paiementId);
+        if (paiement.getContrat() != null) {
+            paiement.getContrat().removePaiement(paiement);
         }
-        paiementRepository.deleteById(paiementId);
+        paiementRepository.delete(paiement);
     }
 
     @Override
+    @Transactional
     public Paiement modifyPaiement(Paiement paiement) {
-        if (paiement.getIdPaiement() == null || !paiementRepository.existsById(paiement.getIdPaiement())) {
-            throw new ResourceNotFoundException("Paiement introuvable : " + paiement.getIdPaiement());
-        }
-        return paiementRepository.save(paiement);
+        Paiement existant = retrievePaiement(paiement.getIdPaiement());
+        existant.setMontant(paiement.getMontant());
+        existant.setDatePaiement(paiement.getDatePaiement());
+        existant.setModePaiement(paiement.getModePaiement());
+        return paiementRepository.save(existant);
     }
 }
